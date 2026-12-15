@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact</title>
+  <meta name="description" content="A simple contact page. Messages are delivered by Formpit.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Get in touch</h1>
+    <p class="lead">Send a message and I'll reply by email.</p>
+
+    <!--
+      1. Create a free form at https://formpit.com and copy its endpoint.
+      2. Replace YOUR_FORM_ID below with your form's id.
+      That's it. Messages land in your Formpit inbox and your email.
+    -->
+    <form id="contact" action="https://formpit.com/f/YOUR_FORM_ID" method="POST">
+      <label>Name
+        <input type="text" name="name" autocomplete="name" required maxlength="100">
+      </label>
+      <label>Email
+        <input type="email" name="email" autocomplete="email" required>
+      </label>
+      <label>Message
+        <textarea name="message" rows="5" required maxlength="5000"></textarea>
+      </label>
+
+      <!-- Subject line of the email you receive -->
+      <input type="hidden" name="_subject" value="New message from my website">
+      <!-- Honeypot: bots fill this in, people never see it -->
+      <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+      <button type="submit">Send message</button>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+
+  <footer>Form powered by <a href="https://formpit.com">Formpit</a></footer>
+
+  <script>
+    // Sends the form with fetch so the visitor stays on the page.
+    // Without JavaScript the form still works: it posts normally and Formpit shows a thank-you page.
+    const form = document.getElementById('contact');
+    const status = document.getElementById('status');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const button = form.querySelector('button');
+      button.disabled = true;
+      status.className = 'status';
+      status.textContent = 'Sending...';
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: new FormData(form)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok) {
+          form.reset();
+          status.className = 'status ok';
+          status.textContent = 'Thanks! Your message was sent.';
+        } else {
+          throw new Error(data.error || 'Something went wrong.');
+        }
+      } catch (err) {
+        status.className = 'status error';
+        status.textContent = err.message + ' Please try again.';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
